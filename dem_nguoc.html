@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đếm ngược 3 năm</title>
+    <!-- Tích hợp phông chữ Poppins từ Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Thiết lập cơ bản */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Nền động (Animated Gradient) */
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Khung hiển thị chính (Glassmorphism) */
+        .countdown-wrapper {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 60px 80px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tiêu đề */
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Lưới chứa các ô đếm ngược */
+        .timer-grid {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+        }
+
+        /* Ô chứa từng đơn vị thời gian */
+        .time-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 25px 20px;
+            border-radius: 18px;
+            min-width: 120px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1), 0 10px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .time-box:hover {
+            transform: translateY(-8px);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        /* Hiển thị số */
+        .num {
+            font-size: 3.8rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 10px;
+            color: #ffffff;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+        }
+
+        /* Hiển thị chữ (Ngày, Giờ, Phút, Giây) */
+        .label {
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        /* Tối ưu hóa cho giao diện điện thoại (Responsive) */
+        @media (max-width: 768px) {
+            .countdown-wrapper {
+                padding: 40px 20px;
+                width: 92%;
+            }
+            h1 {
+                font-size: 1.6rem;
+                margin-bottom: 30px;
+            }
+            .timer-grid {
+                gap: 15px;
+                flex-wrap: wrap; /* Cho phép rớt dòng nếu màn hình quá nhỏ */
+            }
+            .time-box {
+                min-width: 90px;
+                padding: 20px 15px;
+            }
+            .num {
+                font-size: 2.8rem;
+            }
+            .label {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="countdown-wrapper">
+    <h1 id="title">THỜI GIAN CÒN LẠI</h1>
+    <div class="timer-grid" id="timer">
+        <div class="time-box">
+            <span class="num" id="days">00</span>
+            <span class="label">Ngày</span>
+        </div>
+        <div class="time-box">
+            <span class="num" id="hours">00</span>
+            <span class="label">Giờ</span>
+        </div>
+        <div class="time-box">
+            <span class="num" id="minutes">00</span>
+            <span class="label">Phút</span>
+        </div>
+        <div class="time-box">
+            <span class="num" id="seconds">00</span>
+            <span class="label">Giây</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Cấu hình thời gian đích: Ngày 21/05/2029 lúc 00:00:00 theo múi giờ Việt Nam
+    const targetDate = new Date("2029-05-21T00:00:00+07:00").getTime();
+
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const diff = targetDate - now;
+
+        // Xử lý khi đếm ngược kết thúc
+        if (diff <= 0) {
+            document.getElementById("title").innerText = "THỜI GIAN ĐÃ KẾT THÚC!";
+            document.getElementById("timer").style.display = "none";
+            clearInterval(interval);
+            return;
+        }
+
+        // Tính toán thời gian
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+        // Hiển thị kết quả ra giao diện
+        document.getElementById("days").innerText = String(days).padStart(2, '0');
+        document.getElementById("hours").innerText = String(hours).padStart(2, '0');
+        document.getElementById("minutes").innerText = String(minutes).padStart(2, '0');
+        document.getElementById("seconds").innerText = String(seconds).padStart(2, '0');
+    }
+
+    // Khởi chạy vòng lặp
+    const interval = setInterval(updateCountdown, 1000);
+    updateCountdown();
+</script>
+
+</body>
+</html>
